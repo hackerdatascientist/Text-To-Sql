@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f8fa; color: #18242c; font: 16px/1.5 Inter, system-ui, sans-serif; }
+main { max-width: 720px; margin: 5vh auto; padding: 28px; }
+.login { max-width: 420px; margin-top: 14vh; }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd4da; padding-bottom: 15px; }
+h1 { font-size: 1.75rem; } h2 { font-size: 1.15rem; margin-top: 24px; }
+form { display: grid; gap: 18px; background: white; border: 1px solid #d4dde2; border-radius: 12px; padding: 22px; }
+label { display: grid; gap: 6px; font-weight: 550; }
+input, textarea, select, button { font: inherit; padding: 9px 12px; border-radius: 6px; }
+input, textarea, select { min-width: 0; width: 100%; border: 1px solid #9dabb3; background: white; }
+textarea { min-height: 105px; resize: vertical; }
+button { cursor: pointer; border: 1px solid transparent; color: white; background: #185952; }
+button:disabled { cursor: default; opacity: .55; }
+.secondary { background: white; border-color: #b6c4cc; color: #173e3b; }
+.choice { margin: 0 8px 8px 0; }
+[role=alert] { color: #9a302a; }
+pre, .scroll { overflow-x: auto; background: white; padding: 14px; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px; border-bottom: 1px solid #dae0e4; }
+.theme-controls { display: flex; justify-content: flex-end; padding: 14px 24px 0; }
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] body { background: #141b20; color: #edf3f5; }
+[data-theme="dark"] :is(form, pre, .scroll) { background: #202b31; border-color: #43535c; }
+[data-theme="dark"] :is(input, textarea, select, .secondary) { background: #182228; border-color: #677b84; color: #edf3f5; }
+[data-theme="dark"] button:not(.secondary), [data-theme="dark"] button[aria-pressed="true"] { background: #90dbca; color: #10352d; }
+[data-theme="dark"] :is(header, th, td) { border-color: #43535c; }
+[data-theme="dark"] [role=alert] { color: #ffada7; }

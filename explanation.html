@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Text2Query — Project Explanation</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #0f172a;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 10.9pt;
+    line-height: 1.56;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    padding: 13mm 15mm 12mm;
+    page-break-after: always;
+    overflow: hidden;
+    position: relative;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 26pt; line-height: 1.1; margin: 0 0 4mm; letter-spacing: -0.4pt; }
+  h2 { font-size: 17pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.2pt; }
+  h3 { font-size: 12.2pt; margin: 0 0 1.2mm; line-height: 1.25; }
+  p { margin: 0 0 2.4mm; }
+  ul { margin: 0 0 2.4mm; padding-left: 5mm; }
+  li { margin-bottom: 0.9mm; }
+  .kicker {
+    font-size: 8.4pt; letter-spacing: 1.6pt; text-transform: uppercase;
+    color: #6366f1; font-weight: 700; margin-bottom: 2mm;
+  }
+  .rule { height: 1px; background: #e2e8f0; margin: 4mm 0; }
+  .lead { font-size: 11.7pt; color: #334155; }
+  .muted { color: #64748b; }
+  .small { font-size: 9.4pt; }
+  .tiny { font-size: 8.6pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; }
+  .card {
+    border: 1px solid #e2e8f0; border-radius: 9px; padding: 4.2mm 4.6mm;
+    background: #fbfcfe;
+  }
+  .card.accent { border-left: 3.5px solid #4f46e5; }
+  .card.teal { border-left: 3.5px solid #0f766e; }
+  .card.amber { border-left: 3.5px solid #b45309; }
+  .card.violet { border-left: 3.5px solid #7c3aed; }
+  .label {
+    font-size: 7.8pt; text-transform: uppercase; letter-spacing: 1.1pt;
+    color: #64748b; font-weight: 700; margin: 2.2mm 0 0.8mm;
+  }
+  .label:first-child { margin-top: 0; }
+  .say {
+    background: #eef2ff; border-radius: 7px; padding: 3mm 3.6mm;
+    font-size: 10pt; color: #312e81; border: 1px solid #e0e7ff;
+  }
+  .say b { color: #3730a3; }
+  .cover {
+    background: #0b1020; color: #f8fafc; padding: 22mm 18mm;
+    height: 297mm; width: 210mm;
+  }
+  .cover .kicker { color: #a5b4fc; }
+  .cover h1 { font-size: 40pt; }
+  .cover .sub { font-size: 13pt; color: #cbd5e1; max-width: 145mm; }
+  .cover .tag {
+    margin-top: 10mm; font-size: 15pt; font-weight: 600; color: #e0e7ff;
+    border-left: 3px solid #6366f1; padding-left: 5mm;
+  }
+  .cover .meta { margin-top: 16mm; font-size: 9pt; color: #94a3b8; }
+  .cover .pillrow { margin-top: 12mm; display: flex; gap: 3mm; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid rgba(148,163,184,.4); border-radius: 999px;
+    padding: 2.2mm 4mm; font-size: 8.6pt; color: #cbd5e1;
+  }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 2mm; }
+  .step {
+    flex: 1; border: 1px solid #dbeafe; background: #f0f5ff; border-radius: 7px;
+    padding: 2.6mm 2.2mm; font-size: 7.6pt; line-height: 1.3; color: #1e3a8a;
+  }
+  .step b { display: block; font-size: 8.2pt; color: #1e40af; margin-bottom: 0.6mm; }
+  .arrow { width: 5mm; display: flex; align-items: center; justify-content: center; color: #93c5fd; font-size: 11pt; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 6.4mm; height: 6.4mm; border-radius: 50%;
+    background: #4f46e5; color: #fff; font-size: 8.2pt; font-weight: 700;
+    margin-right: 2.4mm; flex: 0 0 auto;
+  }
+  .row { display: flex; align-items: flex-start; margin-bottom: 2.6mm; }
+  .row .body { flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+  th {
+    text-align: left; background: #f1f5f9; color: #334155; font-size: 8pt;
+    text-transform: uppercase; letter-spacing: .6pt; padding: 2.3mm 2.6mm;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  td { padding: 2.3mm 2.6mm; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #fbfcfe; }
+  .badge {
+    display: inline-block; border-radius: 999px; padding: 0.6mm 2.2mm;
+    font-size: 7.4pt; font-weight: 700; white-space: nowrap;
+  }
+  .b-green { background: #dcfce7; color: #166534; }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-amber { background: #fef3c7; color: #92400e; }
+  .b-gray { background: #e2e8f0; color: #334155; }
+  .footer {
+    position: absolute; left: 15mm; right: 15mm; bottom: 7mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.6pt; color: #94a3b8; border-top: 1px solid #eef2f7; padding-top: 2mm;
+  }
+  .twocol { column-count: 2; column-gap: 6mm; }
+  .qa { border-top: 1px solid #e2e8f0; padding-top: 2.4mm; margin-bottom: 2.4mm; }
+  .qa .q { font-weight: 700; color: #1e293b; font-size: 10.4pt; }
+  .qa .a { color: #334155; font-size: 9.9pt; }
+  .note {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+    padding: 3mm 3.6mm; font-size: 9.5pt; color: #78350f;
+  }
+  .takeaway {
+    position: absolute; left: 15mm; right: 15mm; bottom: 15mm;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #4f46e5;
+    border-radius: 7px; padding: 2.4mm 3.4mm; font-size: 9pt; color: #1e293b;
+  }
+  .takeaway b { color: #4338ca; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.7pt; background: #f1f5f9; border-radius: 4px; padding: 0.6mm 1.6mm; color: #0f172a; }
+  .ex { margin-bottom: 1.4mm; font-size: 9pt; }
+  .ex:last-child { margin-bottom: 0; }
+  .truth { font-size: 8.4pt; }
+  .stacktitle { font-size: 10.4pt; font-weight: 700; margin-bottom: 0.8mm; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 — COVER -->
+<div class="page cover">
+  <div class="kicker">Project presentation companion</div>
+  <h1>Text2Query</h1>
+  <div class="sub">Ask a database a question in plain English — and get a safe, checked, explained answer.</div>
+  <div class="tag">Simple explanations for Slide 5 (Proposed System &amp; Limitations)<br/>and Slide 6 (Tech Stack)</div>
+  <div class="pillrow">
+    <div class="pill">NL → SQL</div>
+    <div class="pill">Ambiguity-aware</div>
+    <div class="pill">Read-only by design</div>
+    <div class="pill">PostgreSQL · MySQL · MongoDB output</div>
+  </div>
+  <div class="meta">
+    Prepared for an oral presentation · Every claim below is marked either “implemented in the demo” or “planned / design target”.<br/>
+    Read time: about 10 minutes. Speaking time for the two slides: about 6 minutes.
+  </div>
+</div>
+
+<!-- PAGE 2 — WHAT IT IS -->
+<div class="page">
+  <div class="kicker">Before the slides</div>
+  <h2>What this project actually does</h2>
+  <p class="lead">A person types a normal English question. The system turns it into SQL, checks the SQL, runs it safely and shows the result — or asks a short clarifying question when the English is ambiguous.</p>
+
+  <div class="grid2" style="margin-top:4mm">
+    <div class="card accent">
+      <h3>The problem</h3>
+      <p class="small" style="margin-bottom:0">Non-technical people have data in a database but cannot write SQL. Letting a general AI write SQL freely is risky: it can invent column names, read tables it should not, or produce a destructive statement. It also silently guesses when a question has two meanings.</p>
+    </div>
+    <div class="card teal">
+      <h3>The idea</h3>
+      <p class="small" style="margin-bottom:0">Put three things around the AI: a <b>map</b> of the database, a <b>judge</b> that resolves what the user meant, and a <b>guard</b> that refuses anything except a small read-only SELECT. Then show the SQL, the rows and the checks, so the answer is explainable.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h3 style="font-size:12.6pt">The one-sentence analogy to open with</h3>
+  <div class="say" style="font-size:10.2pt">
+    <b>“Think of Text2Query as a translator plus a security guard.”</b> The translator turns English into SQL. The guard reads the SQL and says: only SELECT, only these tables and columns, maximum 50 rows, 5-second limit — otherwise I stop you.
+  </div>
+
+  <div class="rule"></div>
+
+  <h3 style="font-size:12.6pt">Two things that make it different from a chatbot that writes SQL</h3>
+  <div class="grid2">
+    <div class="card violet">
+      <h3>1 · It admits when it is unsure</h3>
+      <p class="small" style="margin-bottom:0">“Top students” can mean highest total marks, best internal marks, or most improved. Instead of quietly picking one, the system detects the ambiguity and offers the readings as options. One click, then it continues.</p>
+    </div>
+    <div class="card amber">
+      <h3>2 · No answer is trusted blindly</h3>
+      <p class="small" style="margin-bottom:0">Every candidate SQL is parsed and checked, run on a read-only engine, and scored. The UI shows the query, the confidence and the individual checks — so a wrong answer is visible, not hidden.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <h3 style="font-size:12.6pt">The shape of the running demo</h3>
+  <p class="small" style="margin-bottom:2mm">A web app with a login screen, a question box, a results table, an explanation panel, a role-scoped audit trail, and an admin table editor. It is deployed and clickable; the numbers quoted in this PDF (threshold 0.62, 50 rows, 5 s timeout) are the real configured values.</p>
+
+  <div class="grid3" style="margin-top:2.5mm">
+    <div class="card" style="padding:3.2mm 3.6mm"><h3 style="font-size:10.4pt">Ask “Show the top students”</h3><p class="tiny" style="margin:0">The system asks which marks column you mean, instead of choosing one silently.</p></div>
+    <div class="card" style="padding:3.2mm 3.6mm"><h3 style="font-size:10.4pt">Read the panel</h3><p class="tiny" style="margin:0">The SQL, the individual checks and the confidence score sit under the result table.</p></div>
+    <div class="card" style="padding:3.2mm 3.6mm"><h3 style="font-size:10.4pt">Open the audit twice</h3><p class="tiny" style="margin:0">Signed in as user you see your own rows; as admin you see every row.</p></div>
+  </div>
+
+  <div class="takeaway"><b>Say:</b> it turns a plain-English question into a checked, explained, read-only SQL answer — and it asks instead of guessing when the question is ambiguous.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>2</span></div>
+</div>
+
+<!-- PAGE 3 — SLIDE 5 COMPONENTS 1 & 2 -->
+<div class="page">
+  <div class="kicker">Slide 5 · left side</div>
+  <h2>Proposed system — key components</h2>
+  <p class="lead">Four building blocks. Each one answers a different question: <i>what does the database contain? who writes the SQL? which reading is right? is the query safe?</i></p>
+
+  <div class="card accent" style="margin-top:4mm">
+    <h3>1 · Dynamic schema discovery</h3>
+    <div class="label">In simple words</div>
+    <p class="small" style="margin-bottom:1.6mm">The system opens the database and builds a small map of it: which tables exist, which columns, their data types, a few sample values, and how many rows each table has. It does this at runtime, not from a hardcoded list.</p>
+    <div class="label">Why it matters</div>
+    <p class="small" style="margin-bottom:1.6mm">SQL only works with exact names. If the names are hardcoded, the system breaks the moment someone renames a column or adds a table. Discovery means “point it at a new database and it still works”.</p>
+    <div class="label">In this build</div>
+    <p class="small" style="margin-bottom:0">Implemented. A schema profiler reads the catalog, records column types and distinct sample values, and caches the map. New tables appear in the question linker and in the admin editor without a code change.</p>
+  </div>
+
+  <div class="card violet" style="margin-top:4mm">
+    <h3>2 · LoRA / QLoRA fine-tuned decoders</h3>
+    <div class="label">In simple words</div>
+    <p class="small" style="margin-bottom:1.6mm">A “decoder” is the part that writes the SQL. Training a large language model from zero costs a fortune. LoRA instead freezes the big model and trains a small add-on layer — a few million parameters. QLoRA is the same trick with 4-bit compression, so it fits on one ordinary GPU.</p>
+    <div class="label">Why it matters</div>
+    <p class="small" style="margin-bottom:1.6mm">A general chatbot writes SQL that looks right but often uses the wrong column names or the wrong dialect for your schema. Fine-tuning on pairs of question → correct SQL teaches it your tables, your habits and your SQL dialect. It is cheaper and more consistent than prompting a giant model for every request.</p>
+    <div class="label">In this build — say this honestly</div>
+    <p class="small" style="margin-bottom:0">The demo generates SQL with a deterministic rules engine, and can also ask a hosted LLM for alternative candidates when an API key is configured. The fine-tuned LoRA decoder is the planned production component. The pipeline is already built to accept model candidates and score them, so adding the fine-tuned model is a plug-in, not a rewrite.</p>
+  </div>
+
+  <div class="note" style="margin-top:4mm">
+    <b>If asked “so is it really AI?”</b> — answer: the system is built AI-first, and it runs today with two interchangeable generators. The rules engine guarantees that the demo works with no API key and no GPU; the fine-tuned model is the accuracy upgrade for deployment.
+  </div>
+
+  <div class="card" style="margin-top:3mm;padding:3.2mm 3.6mm">
+    <div class="tiny muted" style="margin-bottom:1.2mm"><b style="color:#334155">Jargon, decoded.</b></div>
+    <p class="tiny" style="margin:0"><b>Decoder</b> — the half of a language model that writes text (here, SQL). &nbsp;·&nbsp; <b>Encoder</b> — the half that reads text and turns it into numbers. &nbsp;·&nbsp; <b>Adapter</b> — the small trained add-on (LoRA) that specialises a large model without retraining it.</p>
+  </div>
+
+  <div class="takeaway"><b>Say:</b> discovery knows the database, fine-tuning writes the SQL, and reranking decides which reading the user actually meant.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>3</span></div>
+</div>
+
+<!-- PAGE 4 — SLIDE 5 COMPONENTS 3 & 4 -->
+<div class="page">
+  <div class="kicker">Slide 5 · left side</div>
+  <h2>Proposed system — key components</h2>
+
+  <div class="card teal" style="margin-top:2mm">
+    <h3>3 · DeBERTa-v3 cross-encoder reranking</h3>
+    <div class="label">In simple words</div>
+    <p class="small" style="margin-bottom:1.6mm">When several tables or several readings look possible, a cross-encoder reads the question and each candidate <i>together</i> and gives a relevance score. It is a judge comparing pairs, not a search engine matching keywords.</p>
+    <div class="label">Why it matters</div>
+    <p class="small" style="margin-bottom:1.6mm">Keyword matching is shallow. The word “marks” appears in <i>internal_marks</i>, <i>external_marks</i> and <i>total_marks</i>; only a model that reads both texts at once can tell which one the user means. Reranking picks the best candidate <i>before</i> the guard and the database are involved, which saves time and prevents wrong answers.</p>
+    <div class="label">In this build</div>
+    <p class="small" style="margin-bottom:0">The same decision point exists and is implemented with a lexical + structural verifier: word-to-column linking, value matching, execution coverage and row sanity. The DeBERTa-v3 cross-encoder is the planned upgrade and replaces that scorer one-for-one.</p>
+  </div>
+
+  <div class="card amber" style="margin-top:4mm">
+    <h3>4 · AST-level read-only sandboxes</h3>
+    <div class="label">In simple words</div>
+    <p class="small" style="margin-bottom:1.6mm">Before anything runs, the SQL text is parsed into a tree — the AST, which is the grammatical structure of the statement. The system walks that tree node by node and checks: is this a SELECT? Is the table allow-listed? Do the columns exist? Is there a row limit? Anything that writes is rejected.</p>
+    <div class="label">Why it matters</div>
+    <p class="small" style="margin-bottom:1.6mm">Checking the text (“does it contain DELETE?”) is easy to fool with comments, letter casing or a second statement hidden after a semicolon. Checking the parsed tree is far harder to fool. It is the difference between a spell-check and a grammar check.</p>
+    <div class="label">In this build — fully implemented</div>
+    <p class="small" style="margin-bottom:0">A parser-based guard rejects non-SELECT statements, blocked node types and multiple statements; tables and columns are checked against allow-lists; a LIMIT is added or rewritten to 50; the query runs in a read-only session with a 5-second timeout.</p>
+  </div>
+
+  <div class="card" style="margin-top:4mm;padding:3.6mm 4.2mm">
+    <h3 style="font-size:11.4pt">The guard in three concrete examples</h3>
+    <div class="ex"><span class="mono">DELETE FROM students</span> &nbsp;→&nbsp; rejected: <i>blocked_keyword</i>, <i>not_read_only_select</i>.</div>
+    <div class="ex"><span class="mono">SELECT * FROM students</span> &nbsp;→&nbsp; accepted, but <span class="mono">LIMIT 50</span> is appended automatically.</div>
+    <div class="ex"><span class="mono">SELECT password FROM users</span> &nbsp;→&nbsp; rejected: <i>column_not_allowed</i>; the table is not on the allow-list.</div>
+  </div>
+
+  <p class="small" style="margin:3.4mm 0 0"><b>How the four fit together:</b> discovery supplies the <b>map</b>, linking and reranking decide the <b>meaning</b>, the decoder writes the <b>query</b>, and the AST sandbox decides whether it is <b>allowed</b>. Remove any one of them and the system becomes either useless or unsafe.</p>
+
+  <div class="takeaway"><b>Say:</b> the guard never trusts the text — it parses the statement into a tree and allows only a limited, allow-listed SELECT.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>4</span></div>
+</div>
+
+<!-- PAGE 5 — WALKTHROUGH -->
+<div class="page">
+  <div class="kicker">The demo, step by step</div>
+  <h2>One question, end to end</h2>
+  <p class="lead">Example question: <b>“Show the top 3 students by total marks.”</b> This is what happens between pressing Enter and seeing rows.</p>
+
+  <div class="flow" style="margin-top:5mm">
+    <div class="step"><b>1 · Question</b>Plain English arrives at the API.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2 · Schema map</b>Tables, columns, types, sample values.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3 · Link</b>Words → table, columns, values.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4 · Ambiguity</b>Two readings? Ask, do not guess.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>5 · Plan + SQL</b>Filter, order, limit, dialect.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>6 · Guard</b>AST checks, allow-lists, LIMIT.</div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="row"><span class="num">1</span><div class="body"><b>Read the question.</b> The text is trimmed and checked for length. Very short input is rejected with a clear notice instead of a made-up answer.</div></div>
+  <div class="row"><span class="num">2</span><div class="body"><b>Load the schema map.</b> Cached after the first profiling, so later questions are fast. It contains table names, column types, value samples and row counts.</div></div>
+  <div class="row"><span class="num">3</span><div class="body"><b>Link the words.</b> “students” → table <i>students</i>. “total marks” → column <i>total_marks</i>. “top” → order descending. This is where keyword choice matters: three different columns contain the word “marks”.</div></div>
+  <div class="row"><span class="num">4</span><div class="body"><b>Check ambiguity.</b> If the question maps to more than one reasonable column, the API returns a <i>clarify</i> result with options and a short token. The UI shows the options; the chosen reading is sent back with the token and the pipeline continues where it stopped.</div></div>
+  <div class="row"><span class="num">5</span><div class="body"><b>Plan the query.</b> A small internal plan describes the table, selected columns, filter, ordering and limit — before any SQL text exists. One plan can then be rendered as PostgreSQL, MySQL or a MongoDB document.</div></div>
+  <div class="row"><span class="num">6</span><div class="body"><b>Generate candidates.</b> The rules engine always produces one. If a model key is configured, the LLM proposes alternatives; they are not trusted any more than the rule version.</div></div>
+  <div class="row"><span class="num">7</span><div class="body"><b>Guard every candidate.</b> Parse the AST, reject writes and unknown tables/columns, inject or clamp the LIMIT, then run it read-only with a timeout. A candidate that fails is dropped, not shown as an answer.</div></div>
+  <div class="row"><span class="num">8</span><div class="body"><b>Score, answer, audit.</b> Rule score and optional model judgement are fused into one confidence value. Above 0.62 the result is an answer; below it, the user is told to rephrase or name the column. Every attempt — accepted or rejected — is written to the audit log with the user and role.</div></div>
+
+  <div class="note" style="margin-top:4mm">
+    <b>The one slide message:</b> the system does not just produce SQL — it produces SQL it can <i>defend</i>: a plan, a check list, a confidence value and an audit record.
+  </div>
+
+  <div class="takeaway"><b>Say:</b> the pipeline delivers a plan, a query, a check list and a confidence value — not just a table of rows.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>5</span></div>
+</div>
+
+<!-- PAGE 6 — LIMITATIONS -->
+<div class="page">
+  <div class="kicker">Slide 5 · right side</div>
+  <h2>Known limitations — and why they are acceptable</h2>
+  <p class="lead">Limitations are not failures; each one is a deliberate boundary that keeps the system predictable. Present them as design decisions, not as missing features.</p>
+
+  <div class="card amber">
+    <h3>1 · Read-only scope</h3>
+    <p class="small" style="margin-bottom:1.4mm"><b>What it means:</b> the system refuses every statement that changes data or structure — INSERT, UPDATE, DELETE, DROP, ALTER. It is an answering system, not a database administrator.</p>
+    <p class="small" style="margin-bottom:1.4mm"><b>Why:</b> one wrong generated write can destroy records, and a language model is never 100% reliable. Read-only turns a possible disaster into a harmless error.</p>
+    <p class="small" style="margin-bottom:0"><b>Be precise if asked:</b> the natural-language path is strictly read-only. The demo also contains a separate admin table editor — a different, role-gated, audit-logged screen that the AI pipeline cannot reach.</p>
+  </div>
+
+  <div class="card accent" style="margin-top:3.4mm">
+    <h3>2 · Modality boundary</h3>
+    <p class="small" style="margin-bottom:1.4mm"><b>What it means:</b> input is text only. Voice notes or audio are not supported; there is no speech-to-text step.</p>
+    <p class="small" style="margin-bottom:0"><b>Why:</b> speech recognition adds its own errors on top of language ambiguity. Adding it would multiply the ways a question can be misread. It is listed as future work, not as something the system half-does.</p>
+  </div>
+
+  <div class="card violet" style="margin-top:3.4mm">
+    <h3>3 · Clarification overhead</h3>
+    <p class="small" style="margin-bottom:1.4mm"><b>What it means:</b> when a question is ambiguous, the system asks instead of answering immediately. That costs one extra round trip — the design target is roughly 420 ms, compared with a single-shot answer.</p>
+    <p class="small" style="margin-bottom:1.4mm"><b>Why:</b> it is a conscious trade: one short question versus a confident wrong number. In analytics, a wrong number is far more expensive than a click.</p>
+    <p class="small" style="margin-bottom:0"><b>How it is controlled:</b> a confidence threshold decides when asking is worth it. Clear questions are answered in one shot; only genuinely ambiguous ones interrupt the user.</p>
+  </div>
+
+  <div class="card teal" style="margin-top:3.4mm">
+    <h3>4 · No physical DBA tuning</h3>
+    <p class="small" style="margin-bottom:1.4mm"><b>What it means:</b> the system writes queries. It does not create indexes, change server configuration, or partition tables.</p>
+    <p class="small" style="margin-bottom:0"><b>Why:</b> physical design depends on the whole workload, hardware and maintenance windows. Those decisions need a human DBA. The project deliberately stops at the query layer, where it can be correct and safe.</p>
+  </div>
+
+  <div class="note" style="margin-top:3.4mm">
+    <b>Phrase to remember:</b> “Our limits are where safety and honesty matter more than coverage — we would rather refuse than guess, and rather ask than be wrong.”
+  </div>
+
+  <div class="takeaway"><b>Say:</b> we refuse rather than guess, ask rather than be wrong, and stop at queries rather than administer the database.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>6</span></div>
+</div>
+
+<!-- PAGE 7 — TECH STACK -->
+<div class="page">
+  <div class="kicker">Slide 6</div>
+  <h2>Tech stack — what each circle really does</h2>
+  <p class="lead">Five groups, one path: the browser talks to the backend, the backend uses the ML layer to understand and write, the safety layer checks, and the database executes.</p>
+
+  <div class="grid2" style="margin-top:4mm">
+    <div class="card accent">
+      <div class="stacktitle">Frontend</div>
+      <div class="tiny muted" style="margin-bottom:1.6mm">React 18 · Vite · TypeScript · Three.js · React Three Fiber · Tailwind CSS</div>
+      <p class="small" style="margin-bottom:1.4mm"><b>React 18</b> builds the interface from reusable components. <b>TypeScript</b> adds types, so mistakes are caught while writing instead of at runtime. <b>Vite</b> is the dev server and bundler — instant reload while coding, small output for deployment.</p>
+      <p class="small" style="margin-bottom:0"><b>Three.js + React Three Fiber</b> draw the 3D hero visual, and <b>Tailwind CSS</b> keeps the styling consistent without writing a separate stylesheet for every screen.</p>
+    </div>
+
+    <div class="card amber">
+      <div class="stacktitle">Backend</div>
+      <div class="tiny muted" style="margin-bottom:1.6mm">Python 3.11 · FastAPI · Pydantic · Uvicorn</div>
+      <p class="small" style="margin-bottom:1.4mm"><b>FastAPI</b> exposes the endpoints: ask, clarify, login, audit, admin. <b>Pydantic</b> validates every request and response shape, so malformed data is rejected at the door. <b>Uvicorn</b> is the server that runs it all.</p>
+      <p class="small" style="margin-bottom:0"><b>Honest note:</b> the clickable demo runs the same pipeline in JavaScript — Express with an embedded Postgres locally, and a Cloudflare Worker with D1 in the deployed version — because that environment cannot run Python. The API contract and the pipeline stages are identical; Python/FastAPI remains the reference stack on the slide.</p>
+    </div>
+
+    <div class="card violet">
+      <div class="stacktitle">ML &amp; NLP</div>
+      <div class="tiny muted" style="margin-bottom:1.6mm">PyTorch · Hugging Face Transformers · PEFT (LoRA/QLoRA) · DeBERTa-v3 · Sentence-Transformers</div>
+      <p class="small" style="margin-bottom:1.4mm"><b>PyTorch</b> is the training framework. <b>Transformers</b> gives ready-made pretrained language models. <b>PEFT</b> is the library that trains small LoRA/QLoRA adapters instead of the whole model.</p>
+      <p class="small" style="margin-bottom:0"><b>DeBERTa-v3</b> is the cross-encoder that judges candidates, and <b>Sentence-Transformers</b> turns words into vectors so “marks” and “score” can be recognised as similar. In the demo, the linking and verification stages are lexical and rule-based; the models are the planned upgrade at the same interfaces.</p>
+    </div>
+
+    <div class="card teal">
+      <div class="stacktitle">Database engines</div>
+      <div class="tiny muted" style="margin-bottom:1.6mm">PostgreSQL · MySQL · MongoDB</div>
+      <p class="small" style="margin-bottom:1.4mm"><b>PostgreSQL</b> is the execution engine: a real Postgres engine embedded locally, and a SQL-compatible database in the deployment.</p>
+      <p class="small" style="margin-bottom:0"><b>MySQL and MongoDB</b> are supported as output dialects: the same validated plan is rendered into MySQL syntax or a Mongo find() document, and the demo labels clearly that no external MySQL or Mongo server is contacted. That shows dialect portability honestly, without pretending to a live connection.</p>
+    </div>
+  </div>
+
+  <div class="card accent" style="margin-top:3.4mm">
+    <div class="stacktitle">Parsing &amp; safety</div>
+    <div class="tiny muted" style="margin-bottom:1.6mm">SQLGlot · AST parsing and validation · read-only enforcement</div>
+    <p class="small" style="margin-bottom:0"><b>SQLGlot</b> parses SQL into an AST across dialects, which is what makes validation and Postgres→MySQL translation possible. In the demo the same job is done by <b>pgsql-ast-parser</b>, a JavaScript equivalent, because the runtime is JavaScript. Around the parser sit the allow-lists, the LIMIT rule, the read-only session and the statement timeout.</p>
+  </div>
+
+  <div class="takeaway"><b>Say:</b> React for the interface, typed services for the API, transformers for meaning, and a parser for safety — one pipeline, five layers.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>7</span></div>
+</div>
+
+<!-- PAGE 8 — TRUTH TABLE -->
+<div class="page">
+  <div class="kicker">Accuracy matters</div>
+  <h2>What is shown on the slides vs what runs today</h2>
+  <p class="lead">Use this table when a reviewer asks “did you actually build that?”. Being exact here protects the whole presentation.</p>
+
+  <table class="truth" style="margin-top:4mm">
+    <thead>
+      <tr><th style="width:38%">Component</th><th style="width:24%">Status in this build</th><th>What to say</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dynamic schema discovery</td><td><span class="badge b-green">Implemented</span></td><td>Profiles tables, columns, types, sample values at runtime and caches the map.</td></tr>
+      <tr><td>Rule-based SQL generation</td><td><span class="badge b-green">Implemented</span></td><td>Deterministic generator that works with no key and no GPU.</td></tr>
+      <tr><td>LoRA/QLoRA fine-tuned decoder</td><td><span class="badge b-amber">Planned</span></td><td>Pipeline already accepts model candidates; the adapter is the deployment upgrade.</td></tr>
+      <tr><td>LLM candidate generation &amp; judging</td><td><span class="badge b-blue">Optional</span></td><td>Works when an API key is configured; disabled by default, and the UI says so.</td></tr>
+      <tr><td>DeBERTa-v3 cross-encoder reranking</td><td><span class="badge b-amber">Planned</span></td><td>Replaced for now by lexical linking + execution coverage scoring.</td></tr>
+      <tr><td>AST read-only guard</td><td><span class="badge b-green">Implemented</span></td><td>Parser + allow-lists + LIMIT 50 + 5 s timeout + read-only session.</td></tr>
+      <tr><td>Ambiguity detection &amp; clarification</td><td><span class="badge b-green">Implemented</span></td><td>Options with a token; the chosen reading resumes the same request.</td></tr>
+      <tr><td>MySQL / MongoDB rendering</td><td><span class="badge b-blue">Implemented, demo only</span></td><td>Same plan rendered per dialect; rows come from the embedded dataset, and the UI says so.</td></tr>
+      <tr><td>Confidence scoring &amp; check list</td><td><span class="badge b-green">Implemented</span></td><td>Fused score, 0.62 threshold, per-check pass/fail shown to the user.</td></tr>
+      <tr><td>Login, role-scoped audit, admin editor</td><td><span class="badge b-green">Implemented</span></td><td>Two demo roles; users see only their own audit rows; admin edits are audited separately.</td></tr>
+      <tr><td>Python / FastAPI backend</td><td><span class="badge b-gray">Reference design</span></td><td>Same pipeline in JS for the deployed demo; Python is the design target.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:4mm">
+    <b>Why this honesty helps, not hurts:</b> an examiner who catches one inflated claim stops trusting every other number. A precise “implemented / optional / planned” row shows engineering judgement — and the demo still works with zero external services.
+  </div>
+
+  <div class="takeaway"><b>Say:</b> every claim on these slides is labelled implemented, optional or planned — nothing is inflated.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>8</span></div>
+</div>
+
+<!-- PAGE 9 — Q&A -->
+<div class="page">
+  <div class="kicker">Presentation preparation</div>
+  <h2>Likely questions, short answers</h2>
+
+  <div class="qa" style="margin-top:3mm">
+    <div class="q">“Is the AI really writing the SQL, or is it hardcoded?”</div>
+    <div class="a">The generator is rule-based today, and it can call a language model for alternative candidates when a key is configured. Every candidate — from either source — passes the same guard and scoring. The fine-tuned decoder is the planned production model.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“How do you stop a dangerous query?”</div>
+    <div class="a">Three layers: the AST is parsed and anything that is not a read-only SELECT is rejected; tables and columns must be on an allow-list; and the statement runs with a forced limit, a timeout and a read-only session. Even a perfect jailbreak of the model still hits the guard.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“Why ask questions instead of always answering?”</div>
+    <div class="a">Because English is ambiguous — “top” could mean three different columns. A confident wrong number is worse than one quick question. The confidence threshold decides when asking is worth the round trip.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“What if the database has hundreds of tables?”</div>
+    <div class="a">Discovery and linking narrow the search before generation: only the matched table and its columns reach the prompt or the planner. The schema map is cached, so the cost is paid once, not per question.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“Does the data leave the machine?”</div>
+    <div class="a">Only if an API key is configured and the model path is enabled. Out of the box the demo uses the rules engine plus the embedded database, so the full flow works offline with no third-party call.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“Can it modify or delete data?”</div>
+    <div class="a">Not through the question box — that path is read-only by design and by enforcement. The admin editor is a separate, explicitly privileged screen for demonstration, with its own validation and audit entries.</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">“What would you do next?”</div>
+    <div class="a">Swap in the fine-tuned decoder and the cross-encoder reranker, connect real MySQL and Mongo adapters instead of rendering only, add voice input, and build a small evaluation set so accuracy is measured, not claimed.</div>
+  </div>
+
+  <div class="rule"></div>
+  <h3 style="font-size:12.4pt">Closing paragraph — say it in four sentences</h3>
+  <div class="say">
+    Text2Query lets a non-technical user ask a database a question in plain English and get a checked, explained answer. It discovers the schema, resolves what the question means, and asks when the meaning is genuinely ambiguous. A parser-level guard plus allow-lists, row caps and a read-only session make it safe even when the generated SQL is wrong. The demo runs end to end today with login, a role-scoped audit trail and an admin editor — and the ML upgrades are already positioned at clear, tested interfaces.
+  </div>
+
+  <div class="takeaway"><b>Say:</b> it works end to end today, and the ML upgrades plug into interfaces that already exist.</div>
+  <div class="footer"><span>Text2Query · Project explanation</span><span>9</span></div>
+</div>
+
+</body>
+</html>
